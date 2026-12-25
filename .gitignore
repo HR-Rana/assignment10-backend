@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+coverage/
+logs/
+*.log
+.mongo-memory/
+*.pid
+.DS_Store
+*.out
+*.err
