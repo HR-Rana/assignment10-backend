@@ -1,0 +1,44 @@
+# Render.com Blueprint for the Bechedaw API (Express + MongoDB Atlas)
+# Usage: Render Dashboard -> New -> Blueprint -> select HR-Rana/assignment10-backend
+services:
+  - type: web
+    name: bechedaw-api
+    runtime: node
+    plan: free
+    # This repository IS the server, so the service root is the repository root.
+    rootDir: .
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PAYMENT_MODE
+        value: sslcommerz
+      - key: SSLCOMMERZ_IS_LIVE
+        value: "false"
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Set these in the Render dashboard (sync: false keeps them out of git).
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: BETTER_AUTH_TRUSTED_ORIGINS
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: SERVER_URL
+        sync: false
+      - key: SSLCOMMERZ_STORE_ID
+        sync: false
+      - key: SSLCOMMERZ_STORE_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional: set JWKS_URL to http://<api-host>/api/auth/jwks if the backend can reach itself directly.
+      - key: JWKS_URL
+        sync: false
