@@ -196,7 +196,7 @@ All three dashboards are built with **MongoDB aggregation pipelines** (`$facet`,
 ```
 backend/
 ├─ index.js                  # Production entry (connects MONGODB_URI, listens on PORT)
-├─ dev.js                    # Zero-config dev entry: local persistent MongoDB (backend/.mongo-memory) + auto seed (npm run dev:memory)
+├─ dev.js                    # Dev entry: uses MONGODB_URI from backend/.env (or falls back to local MongoDB in backend/.mongo-memory) + auto seed
 ├─ api/
 │  └─ src/
 │     ├─ app.js              # Express app assembly (BetterAuth mounted before express.json)
@@ -233,18 +233,19 @@ backend/
 # from the server repo root
 npm install
 
-# Option A — zero-config dev (local MongoDB on port 27099, data persisted in backend/.mongo-memory, auto-seeded)
-npm run dev:memory          # API on http://localhost:5000
-
-# Option B — your own MongoDB
+# Option A — your own MongoDB (Atlas or local) via backend/.env
 cp .env.example .env        # fill MONGODB_URI and secrets
+npm run dev                 # node dev.js — uses MONGODB_URI from backend/.env and seeds when empty
+# or seed explicitly first:
 npm run seed                # seed demo accounts, categories, listings, orders…
-npm run dev                 # node index.js
+
+# Option B — zero-config fallback (no MONGODB_URI in backend/.env)
+npm run dev:memory          # local MongoDB on port 27099, data persisted in backend/.mongo-memory, auto-seeded
 ```
 
 Health check: `GET http://localhost:5000/api/health`
 
-> **Local data persistence:** `npm run dev:memory` stores its database in `backend/.mongo-memory/mongodb` (gitignored) and only seeds when empty. Data survives restarts; delete that folder to reset.
+> **Database selection:** when `MONGODB_URI` is set in `backend/.env`, `npm run dev` and `npm run dev:memory` connect to that database and never start the local MongoDB. Only when `MONGODB_URI` is empty do they fall back to the local database in `backend/.mongo-memory/mongodb` (gitignored, seeded when empty; delete that folder to reset).
 
 > **Note for Windows dev machines:** `mongodb-memory-server` needs the MongoDB binary in
 > `node_modules/.cache/mongodb-memory-server/`. If the binary fails to start due to missing VC++ runtime
