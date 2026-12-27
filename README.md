@@ -194,9 +194,9 @@ All three dashboards are built with **MongoDB aggregation pipelines** (`$facet`,
 ## 6. Project structure
 
 ```
-server/
+backend/
 ├─ index.js                  # Production entry (connects MONGODB_URI, listens on PORT)
-├─ dev.js                    # Zero-config dev entry: local persistent MongoDB (server/.mongo-memory) + auto seed (npm run dev:memory)
+├─ dev.js                    # Zero-config dev entry: local persistent MongoDB (backend/.mongo-memory) + auto seed (npm run dev:memory)
 ├─ api/
 │  └─ src/
 │     ├─ app.js              # Express app assembly (BetterAuth mounted before express.json)
@@ -233,7 +233,7 @@ server/
 # from the server repo root
 npm install
 
-# Option A — zero-config dev (local MongoDB on port 27099, data persisted in server/.mongo-memory, auto-seeded)
+# Option A — zero-config dev (local MongoDB on port 27099, data persisted in backend/.mongo-memory, auto-seeded)
 npm run dev:memory          # API on http://localhost:5000
 
 # Option B — your own MongoDB
@@ -244,7 +244,7 @@ npm run dev                 # node index.js
 
 Health check: `GET http://localhost:5000/api/health`
 
-> **Local data persistence:** `npm run dev:memory` stores its database in `server/.mongo-memory/mongodb` (gitignored) and only seeds when empty. Data survives restarts; delete that folder to reset.
+> **Local data persistence:** `npm run dev:memory` stores its database in `backend/.mongo-memory/mongodb` (gitignored) and only seeds when empty. Data survives restarts; delete that folder to reset.
 
 > **Note for Windows dev machines:** `mongodb-memory-server` needs the MongoDB binary in
 > `node_modules/.cache/mongodb-memory-server/`. If the binary fails to start due to missing VC++ runtime

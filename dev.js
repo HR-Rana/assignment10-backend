@@ -1,11 +1,11 @@
 /**
  * Zero-config local server:
  *  - starts a local MongoDB on MEMORY_DB_PORT (default 27099) backed by
- *    `server/.mongo-memory/mongodb` so data persists across restarts
+ *    `backend/.mongo-memory/mongodb` so data persists across restarts
  *  - seeds demo data when the database is empty
  *  - boots the Express app with the same code path as production
  *
- * Use `npm run dev:memory` from server/ (or `npm run dev` from the repo root).
+ * Use `npm run dev:memory` from backend/.
  */
 import fs from "node:fs";
 import path from "node:path";

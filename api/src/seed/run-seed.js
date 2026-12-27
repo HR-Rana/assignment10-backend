@@ -8,7 +8,7 @@ import { seedDatabase } from "./seed.js";
 
 async function main() {
   if (!env.mongoUri) {
-    console.error("[seed] MONGODB_URI is not set. Add it to server/.env before seeding.");
+    console.error("[seed] MONGODB_URI is not set. Add it to backend/.env before seeding.");
     process.exit(1);
   }
   await connectDatabase();
