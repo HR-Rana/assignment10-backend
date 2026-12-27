@@ -6,8 +6,8 @@
   "description": "Express + MongoDB API for Bechedaw.com",
   "main": "index.js",
   "scripts": {
-    "dev": "node --watch index.js",
-    "dev:memory": "node --watch dev.js",
+    "dev": "node index.js",
+    "dev:memory": "node dev.js",
     "start": "node index.js",
     "build": "node scripts/build-check.js",
     "seed": "node api/src/seed/run-seed.js",
