@@ -5,6 +5,7 @@ import compression from "compression";
 import morgan from "morgan";
 import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
+import { connectDatabase } from "./config/db.js";
 import { auth, AUTH_HANDLER_PATH } from "./lib/auth.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error.js";
 import apiRoutes from "./routes/index.js";
@@ -14,6 +15,18 @@ export function createApp() {
 
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
+
+  // On serverless hosts (Vercel) the process can cold-start per request, so make
+  // sure MongoDB is connected before BetterAuth or any route touches the database.
+  // Once connected this is an immediate no-op; Render/local connect at startup too.
+  app.use(async (req, _res, next) => {
+    try {
+      await connectDatabase();
+      next();
+    } catch (error) {
+      next(error);
+    }
+  });
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   app.use(compression());

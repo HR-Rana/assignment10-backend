@@ -10,7 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { env } from "./api/src/config/env.js";
+import { env } from "./src/config/env.js";
 
 const useExternalDb = Boolean(env.mongoUri);
 let mongod = null;
@@ -27,19 +27,19 @@ if (!useExternalDb) {
   process.env.USE_MEMORY_DB = "true";
 }
 
-const { connectDatabase, disconnectDatabase } = await import("./api/src/config/db.js");
+const { connectDatabase, disconnectDatabase } = await import("./src/config/db.js");
 await connectDatabase();
 
 let seeded = false;
 try {
-  const { seedDatabase } = await import("./api/src/seed/seed.js");
+  const { seedDatabase } = await import("./src/seed/seed.js");
   const result = await seedDatabase({ onlyIfEmpty: true });
   seeded = Boolean(result?.seeded);
 } catch (error) {
   console.warn("[dev] Seed skipped:", error.message);
 }
 
-const { createApp } = await import("./api/src/app.js");
+const { createApp } = await import("./src/app.js");
 const app = createApp();
 
 const maskUri = (uri) => uri.replace(/:\/\/[^@/]+@/, "://***@");

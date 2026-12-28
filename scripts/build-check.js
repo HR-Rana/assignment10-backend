@@ -2,10 +2,9 @@
 // source file parses as valid ESM before deployments report a successful build.
 import { readdir } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const root = path.resolve(import.meta.dirname, "..", "api", "src");
+const root = path.resolve(import.meta.dirname, "..");
 
 async function collect(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -18,7 +17,12 @@ async function collect(dir) {
   return files;
 }
 
-const files = await collect(root);
+// Entry files at the repository root + every module under src/.
+const files = [
+  path.join(root, "index.js"),
+  path.join(root, "dev.js"),
+  ...(await collect(path.join(root, "src"))),
+];
 let failed = false;
 for (const file of files) {
   const result = spawnSync(process.execPath, ["--check", file], { stdio: "inherit" });

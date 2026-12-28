@@ -152,7 +152,7 @@ Base URL locally: `http://localhost:5000/api`
 | `GET` | `/dashboard/seller` | approved seller | Seller overview: listings, views, revenue, monthly sales, top listings, recent orders, pipeline |
 | `GET` | `/dashboard/admin` | admin | Platform overview: users, listings, orders, payments, applications, popular categories and 6-month trends |
 
-All three dashboards are built with **MongoDB aggregation pipelines** (`$facet`, `$lookup`, `$group`, `$cond`, `$dateToString`, …) in `api/src/modules/dashboard/dashboard.service.js` - no in-memory aggregation over loaded documents.
+All three dashboards are built with **MongoDB aggregation pipelines** (`$facet`, `$lookup`, `$group`, `$cond`, `$dateToString`, …) in `src/modules/dashboard/dashboard.service.js` - no in-memory aggregation over loaded documents.
 
 ### Admin
 | Method | Path | Description |
@@ -195,35 +195,36 @@ All three dashboards are built with **MongoDB aggregation pipelines** (`$facet`,
 
 ```
 backend/
-├─ index.js                  # Production entry (connects MONGODB_URI, listens on PORT)
+├─ index.js                  # Express entry: default-exports the app for Vercel (one function); also listens on PORT locally/Render
 ├─ dev.js                    # Dev entry: uses MONGODB_URI from backend/.env (or falls back to local MongoDB in backend/.mongo-memory) + auto seed
-├─ api/
-│  └─ src/
-│     ├─ app.js              # Express app assembly (BetterAuth mounted before express.json)
-│     ├─ config/             # env, db connection, constants
-│     ├─ lib/                # BetterAuth instance, upload (multer), pagination, notifications, errors
-│     ├─ middlewares/        # JWT + RBAC auth, Zod validate, error handler
-│     ├─ routes/index.js     # Wires every module router under /api
-│     ├─ validators/         # Shared Zod schemas (ObjectId params, phone…)
-│     ├─ utils/              # serializers, slug
-│     ├─ seed/               # Demo seed data + `npm run seed`
-│     └─ modules/            # One folder per domain, each with its own files:
-│        ├─ users/           # user.{routes,controller,service,model,validation}.js
-│        ├─ seller/          # seller application flow (seller.*)
-│        ├─ categories/      # category.* + admin-category.routes.js
-│        ├─ listings/        # listing.* + seller-listing.{routes,controller}.js
-│        ├─ orders/          # order.* + seller-order.routes.js
-│        ├─ payments/        # payment.* (SSLCommerz verify + gated mock)
-│        ├─ reviews/         # review.*
-│        ├─ notifications/   # notification.*
-│        ├─ dashboard/       # dashboard.{routes,controller,service}.js
-│        ├─ admin/           # admin.routes.js, admin.validation.js, admin-* controllers
-│        └─ assistant/       # assistant.* (Gemini only called here, server-side)
+├─ src/
+│  ├─ app.js                 # Express app assembly (BetterAuth mounted before express.json, lazy DB connect middleware)
+│  ├─ config/                # env, db connection, constants
+│  ├─ lib/                   # BetterAuth instance, upload (multer), pagination, notifications, errors
+│  ├─ middlewares/           # JWT + RBAC auth, Zod validate, error handler
+│  ├─ routes/index.js        # Wires every module router under /api
+│  ├─ validators/            # Shared Zod schemas (ObjectId params, phone…)
+│  ├─ utils/                 # serializers, slug
+│  ├─ seed/                  # Demo seed data + `npm run seed`
+│  └─ modules/               # One folder per domain, each with its own files:
+│     ├─ users/              # user.{routes,controller,service,model,validation}.js
+│     ├─ seller/             # seller application flow (seller.*)
+│     ├─ categories/         # category.* + admin-category.routes.js
+│     ├─ listings/           # listing.* + seller-listing.{routes,controller}.js
+│     ├─ orders/             # order.* + seller-order.routes.js
+│     ├─ payments/           # payment.* (SSLCommerz verify + gated mock)
+│     ├─ reviews/            # review.*
+│     ├─ notifications/      # notification.*
+│     ├─ dashboard/          # dashboard.{routes,controller,service}.js
+│     ├─ admin/              # admin.routes.js, admin.validation.js, admin-* controllers
+│     └─ assistant/          # assistant.* (Gemini only called here, server-side)
 ├─ tests/api.test.js         # 14 integration tests (node:test + supertest + memory MongoDB)
 ├─ scripts/build-check.js    # Syntax/import build check
-├─ render.yaml               # Render.com blueprint
-└─ .env.example
+├─ vercel.json               # Forces the Express preset (whole API = one Vercel Function)
+└─ render.yaml               # Render.com blueprint
 ```
+
+> **Vercel note:** all source files live in `src/`, **not** in `api/`. Vercel turns every file under `api/` into a separate Serverless Function, which exceeded the Hobby plan limit of 12 before. Now `index.js` is the single Express entry point, so the whole API deploys as **1 function**.
 
 ---
 
@@ -234,7 +235,7 @@ backend/
 npm install
 
 # Option A — your own MongoDB (Atlas or local) via backend/.env
-cp .env.example .env        # fill MONGODB_URI and secrets
+# create backend/.env with MONGODB_URI and secrets (see section 8)
 npm run dev                 # node dev.js — uses MONGODB_URI from backend/.env and seeds when empty
 # or seed explicitly first:
 npm run seed                # seed demo accounts, categories, listings, orders…
@@ -257,7 +258,7 @@ The Next.js client (separate repo) runs on `http://localhost:3000` and proxies `
 
 ## 8. Environment variables
 
-See `.env.example` for the full commented list. Summary:
+Create `backend/.env` locally (never committed) or set these in the hosting dashboard. Summary:
 
 | Variable | Required | Description |
 |---|---|---|
@@ -317,7 +318,30 @@ The test suite covers registration + role intent, RBAC (401/403), seller applica
 
 ## 12. Deployment guidelines
 
-### Backend (Render — blueprint included)
+### Backend — Option A: Vercel (single Express Function)
+
+1. Push this repo to GitHub (`HR-Rana/assignment10-backend`).
+2. In Vercel: **Add New → Project → Import** this repo. Keep Root Directory as the repository root (`./`). `vercel.json` sets `"framework": "express"` and `index.js` default-exports the Express app, so Vercel deploys the whole API as **one** Vercel Function (no `api/` folder exists, so no per-file functions and no Hobby 12-function limit error).
+3. Add these environment variables (Production + Preview):
+
+| Variable | Value |
+|---|---|
+| `MONGODB_URI` | Atlas SRV string |
+| `BETTER_AUTH_SECRET` | long random secret (32+ chars) |
+| `CLIENT_URL` | public frontend URL, e.g. `https://<frontend>.vercel.app` |
+| `BETTER_AUTH_URL` | same as `CLIENT_URL` |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | same as `CLIENT_URL` |
+| `SERVER_URL` | this API's public Vercel URL, e.g. `https://<backend>.vercel.app` |
+| `PAYMENT_MODE` | `sslcommerz` (mock is blocked when `NODE_ENV=production`) |
+| `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWORD`, `SSLCOMMERZ_IS_LIVE` | SSLCommerz credentials (`false` for sandbox) |
+| `GEMINI_API_KEY` | optional — enables live Bechedaw Assistant |
+
+`NODE_ENV=production` is set by Vercel automatically. No build command or output directory is needed.
+4. If the Vercel project still shows Framework Preset **Other** from an older failed import, either redeploy with this commit (which includes `vercel.json`) or change **Project Settings → Build & Deployment → Framework Preset → Express** (or delete the old Vercel project and re-import the repo).
+5. Seed the production database once from your machine (`npm run seed` with `MONGODB_URI` pointing to Atlas; the seed is idempotent when data exists). **Change the seeded passwords for a real launch.**
+6. Verify `GET https://<api-host>/api/health` → `{ "success": true, "status": "ok" }`.
+
+### Backend — Option B: Render (blueprint included)
 
 1. Push this repo to GitHub (already at `HR-Rana/assignment10-backend`).
 2. In Render: **New → Blueprint** → pick the repo → Render reads `render.yaml`.
@@ -328,8 +352,8 @@ The test suite covers registration + role intent, RBAC (401/403), seller applica
 
 ### MongoDB Atlas
 
-- Create a free M0 cluster, a database user and allow Render's outbound IPs (`0.0.0.0/0` for simplicity on free tier).
-- Use the SRV connection string as `MONGODB_URI`.
+- Create a free M0 cluster, a database user and allow hosting outbound IPs (`0.0.0.0/0` for simplicity on free tier — works for both Vercel and Render).
+- Use the SRV connection string as `MONGODB_URI` (`.../bechedaw?retryWrites=true&w=majority&appName=Cluster0`).
 
 ### Auth in production
 
@@ -345,7 +369,7 @@ The test suite covers registration + role intent, RBAC (401/403), seller applica
 
 ## 13. Notes & limitations
 
-- **Uploads** are stored as base64 data URLs in MongoDB (no third-party bucket required). Listing photos accept 1–5 files up to 3 MB each; edit requests send kept images back as a JSON string, so multer's `fieldSize` limit is raised to 30 MB in `api/src/lib/upload.js`. For very large catalogues, swap in S3/Cloudinary behind the same `images[]` field.
+- **Uploads** are stored as base64 data URLs in MongoDB (no third-party bucket required). Listing photos accept 1–5 files up to 3 MB each; edit requests send kept images back as a JSON string, so multer's `fieldSize` limit is raised to 30 MB in `src/lib/upload.js`. For very large catalogues, swap in S3/Cloudinary behind the same `images[]` field.
 - **Refunds** are recorded in the payment/order records (status `refunded`, timestamps, timeline entry, notifications). For real SSLCommerz refunds, use the gateway's refund API/dashboard alongside this record — automatic gateway refund calls are intentionally not automated without live credentials.
 - **Mock payments are impossible in production** (`isMockPaymentAllowed()` returns false when `NODE_ENV=production`).
 - No live deployment URL is included yet because no hosting/Atlas/SSLCommerz/Gemini credentials were available while building this assignment; `render.yaml` and the steps above make deployment a 10-minute job.

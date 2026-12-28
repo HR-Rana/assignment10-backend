@@ -3,8 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// api/src/config -> server root (where package.json and .env live)
-const serverRoot = path.resolve(__dirname, "../../..");
+// src/config -> backend root (where package.json and .env live)
+const serverRoot = path.resolve(__dirname, "../..");
 
 // Load backend/.env regardless of the directory the process was started from.
 dotenv.config({ path: path.join(serverRoot, ".env"), quiet: true });

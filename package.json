@@ -10,7 +10,7 @@
     "dev:memory": "node dev.js",
     "start": "node index.js",
     "build": "node scripts/build-check.js",
-    "seed": "node api/src/seed/run-seed.js",
+    "seed": "node src/seed/run-seed.js",
     "test": "node --test --test-concurrency=1 tests/api.test.js"
   },
   "dependencies": {
