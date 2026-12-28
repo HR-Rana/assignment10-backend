@@ -3,14 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Express + MongoDB API for Bechedaw.com",
+  "description": "Express + MongoDB API for Bechedaw.com (plain Node server, no serverless)",
   "main": "index.js",
   "scripts": {
-    "dev": "node dev.js",
-    "dev:memory": "node dev.js",
+    "dev": "node index.js",
     "start": "node index.js",
-    "build": "node scripts/build-check.js",
-    "seed": "node src/seed/run-seed.js",
+    "build": "node scripts/check.js",
+    "seed": "node api/src/run-seed.js",
     "test": "node --test --test-concurrency=1 tests/api.test.js"
   },
   "dependencies": {
@@ -18,7 +17,6 @@
     "@google/genai": "^3.12.0",
     "better-auth": "^1.7.32",
     "compression": "^1.8.1",
-    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.3.0",

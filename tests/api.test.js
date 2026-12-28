@@ -42,13 +42,13 @@ before(async () => {
   process.env.PAYMENT_MODE = "mock";
   process.env.GEMINI_API_KEY = "";
 
-  ({ connectDatabase, disconnectDatabase } = await import("../src/config/db.js"));
+  ({ connectDatabase, disconnectDatabase } = await import("../api/src/config.js"));
   await connectDatabase();
-  ({ auth } = await import("../src/lib/auth.js"));
-  ({ seedDatabase } = await import("../src/seed/seed.js"));
+  ({ auth } = await import("../api/src/auth.js"));
+  ({ seedDatabase } = await import("../api/src/seed.js"));
   const seedResult = await seedDatabase({ onlyIfEmpty: true });
   assert.equal(seedResult.seeded, true, "test database should be seeded");
-  const { createApp } = await import("../src/app.js");
+  const { createApp } = await import("../api/src/app.js");
   app = createApp();
 
   state.adminToken = await login("admin@bechedaw.com", "Admin@12345");

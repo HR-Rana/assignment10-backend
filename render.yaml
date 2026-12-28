@@ -39,6 +39,3 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      # Optional: set JWKS_URL to http://<api-host>/api/auth/jwks if the backend can reach itself directly.
-      - key: JWKS_URL
-        sync: false
