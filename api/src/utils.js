@@ -1,5 +1,6 @@
 import multer from "multer";
-import { Notification, User, NOTIFICATION_TYPES, ROLES } from "./models.js";
+import { NOTIFICATION_TYPES, ROLES } from "./constants.js";
+import { Notification, User } from "./models/index.js";
 
 /* ------------------------------- API errors ------------------------------- */
 export class ApiError extends Error {

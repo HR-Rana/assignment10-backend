@@ -9,8 +9,8 @@ import {
   Review,
   SellerApplication,
   Notification,
-} from "./models.js";
-import { recalculateSellerRating } from "./services/reviews.js";
+} from "./models/index.js";
+import { recalculateSellerRating } from "./services/review.service.js";
 
 /* --------------------------------- Date helpers --------------------------------- */
 const daysAgo = (days, hour = 11, minute = 20) => {

@@ -23,56 +23,85 @@ backend/
         ├── auth.js           # BetterAuth config + JWT verification + role guards
         ├── config.js         # Loads backend/.env, exports env + DB connection helpers
         ├── constants.js      # Roles, statuses, conditions, notification types, slugify
-        ├── models.js         # Mongoose models (8 collections)
         ├── schemas.js        # Zod request validation schemas
         ├── utils.js          # ApiError, asyncHandler, validate(), serializers, notify, uploads
-        ├── routes/           # Express routers (one file per area)
+        ├── models/           # Mongoose models (one file per collection)
+        │   ├── index.js      # Re-exports every model
+        │   ├── model.helper.js
+        │   ├── user.model.js
+        │   ├── category.model.js
+        │   ├── listing.model.js
+        │   ├── order.model.js
+        │   ├── payment.model.js
+        │   ├── review.model.js
+        │   ├── sellerApplication.model.js
+        │   └── notification.model.js
+        ├── controllers/      # Request handlers (HTTP in -> service call -> JSON out)
+        │   ├── user.controller.js
+        │   ├── seller.controller.js
+        │   ├── category.controller.js
+        │   ├── listing.controller.js
+        │   ├── order.controller.js
+        │   ├── payment.controller.js
+        │   ├── review.controller.js
+        │   ├── notification.controller.js
+        │   ├── dashboard.controller.js
+        │   ├── admin.controller.js
+        │   └── assistant.controller.js
+        ├── routes/           # Express routers (middleware + validation -> controller)
         │   ├── index.js      # Mounts every router under /api
-        │   ├── users.js
-        │   ├── seller.js
-        │   ├── categories.js
-        │   ├── listings.js
-        │   ├── orders.js
-        │   ├── payments.js
-        │   ├── reviews.js
-        │   ├── notifications.js
-        │   ├── dashboard.js
-        │   ├── admin.js
-        │   └── assistant.js
-        ├── services/         # Business logic / database work
-        │   ├── users.js
-        │   ├── seller.js
-        │   ├── categories.js
-        │   ├── listings.js
-        │   ├── orders.js
-        │   ├── payments.js
-        │   ├── reviews.js
-        │   ├── notifications.js
-        │   ├── dashboard.js
-        │   ├── adminUsers.js
-        │   ├── adminListings.js
-        │   ├── adminOrders.js
-        │   └── assistant.js
+        │   ├── user.route.js
+        │   ├── seller.route.js
+        │   ├── category.route.js
+        │   ├── listing.route.js
+        │   ├── order.route.js
+        │   ├── payment.route.js
+        │   ├── review.route.js
+        │   ├── notification.route.js
+        │   ├── dashboard.route.js
+        │   ├── admin.route.js
+        │   └── assistant.route.js
+        ├── services/         # Business logic and database queries
+        │   ├── user.service.js
+        │   ├── seller.service.js
+        │   ├── category.service.js
+        │   ├── listing.service.js
+        │   ├── order.service.js
+        │   ├── payment.service.js
+        │   ├── review.service.js
+        │   ├── notification.service.js
+        │   ├── dashboard.service.js
+        │   ├── admin.service.js
+        │   └── assistant.service.js
         ├── seed.js           # Demo data seeder (safe: only-if-empty by default)
         └── run-seed.js       # `npm run seed` entry point
 ```
 
 Rule of thumb: everything API-related stays under `api/src/`; entry point, scripts and tests live at their own top-level places.
 
+Each domain follows the same MVC/module flow:
+
+```text
+<domain>.route.js  ->  middleware + Zod validation  ->  <domain>.controller.js
+                   ->  <domain>.service.js (business logic + MongoDB)  ->  <domain>.model.js
+```
+
+For example, `listing.route.js` validates the query and calls `listing.controller.js`, which delegates to `listing.service.js`, which reads/writes through `listing.model.js`. Admin, buyer and seller accounts all live in `user.model.js` and are separated by `role`; there is no separate admin collection.
+
 ---
 
 ## 2. Collections
 
-| Collection | Model | Purpose |
+| Collection | Model file | Purpose |
 |---|---|---|
-| `users` | `User` | BetterAuth identity + app profile (`role`, `sellerStatus`, `wishlist`, business info, rating) |
-| `categories` | `Category` | Marketplace categories (name, slug, icon, isActive) |
-| `listings` | `Listing` | Items for sale (pending → approved / rejected / sold) |
-| `orders` | `Order` | Buyer orders with listing snapshot, shipping address and status history |
-| `payments` | `Payment` | Payment attempts (mock or SSLCommerz) with gateway response |
-| `reviews` | `Review` | One review per delivered, paid order |
-| `sellerApplications` | `SellerApplication` | Become-a-seller applications with NID/document |
-| `notifications` | `Notification` | In-app notifications |
+| `users` | `user.model.js` (`User`) | BetterAuth identity + app profile (`role`, `sellerStatus`, `wishlist`, business info, rating) |
+| `categories` | `category.model.js` (`Category`) | Marketplace categories (name, slug, icon, isActive) |
+| `listings` | `listing.model.js` (`Listing`) | Items for sale (pending → approved / rejected / sold) |
+| `orders` | `order.model.js` (`Order`) | Buyer orders with listing snapshot, shipping address and status history |
+| `payments` | `payment.model.js` (`Payment`) | Payment attempts (mock or SSLCommerz) with gateway response |
+| `reviews` | `review.model.js` (`Review`) | One review per delivered, paid order |
+| `sellerApplications` | `sellerApplication.model.js` (`SellerApplication`) | Become-a-seller applications with NID/document |
+| `notifications` | `notification.model.js` (`Notification`) | In-app notifications |
 
 BetterAuth also keeps its own `session`, `account` and `verification` collections in the same database.
 

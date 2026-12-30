@@ -3,7 +3,8 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { createLocalJWKSet, jwtVerify } from "jose";
 import { env, mongoClient, mongoDb } from "./config.js";
-import { User, ROLES, SELLER_STATUS } from "./models.js";
+import { ROLES, SELLER_STATUS } from "./constants.js";
+import { User } from "./models/index.js";
 import { ApiError, asyncHandler, forbidden, unauthorized } from "./utils.js";
 
 /**

@@ -1,16 +1,17 @@
 import { Router } from "express";
 
-import userRoutes from "./users.js";
-import sellerRoutes from "./seller.js";
-import categoryRoutes, { adminCategoriesRouter } from "./categories.js";
-import listingRoutes from "./listings.js";
-import orderRoutes from "./orders.js";
-import paymentRoutes from "./payments.js";
-import reviewRoutes from "./reviews.js";
-import notificationRoutes from "./notifications.js";
-import dashboardRoutes, { publicStats } from "./dashboard.js";
-import adminRoutes from "./admin.js";
-import assistantRoutes from "./assistant.js";
+import userRoutes from "./user.route.js";
+import sellerRoutes from "./seller.route.js";
+import categoryRoutes, { adminCategoriesRouter } from "./category.route.js";
+import listingRoutes from "./listing.route.js";
+import orderRoutes from "./order.route.js";
+import paymentRoutes from "./payment.route.js";
+import reviewRoutes from "./review.route.js";
+import notificationRoutes from "./notification.route.js";
+import dashboardRoutes from "./dashboard.route.js";
+import adminRoutes from "./admin.route.js";
+import assistantRoutes from "./assistant.route.js";
+import { getPublicStats } from "../controllers/dashboard.controller.js";
 
 const router = Router();
 
@@ -25,7 +26,7 @@ router.use("/notifications", notificationRoutes);
 
 /* --------------------------- Dashboards & stats --------------------------- */
 router.use("/dashboard", dashboardRoutes);
-router.get("/stats/public", publicStats);
+router.get("/stats/public", getPublicStats);
 
 /* ------------------------------- Seller area ------------------------------- */
 router.use("/seller", sellerRoutes);
