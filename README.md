@@ -2,31 +2,36 @@
 
 Express 5 + MongoDB (Mongoose) + BetterAuth API for the **Bechedaw.com** community buy & sell marketplace.
 
-This is a **plain, long-running Node.js server** (`node index.js`). There is no serverless handler, no Vercel configuration and no `vercel.json` here. All application data lives in the MongoDB database configured through `MONGODB_URI` in `backend/.env`.
+This is a **plain, long-running Node.js server** (`node index.js`). There is no serverless handler, no Vercel configuration and no `vercel.json` here. All application data lives in the MongoDB database configured through `MONGODB_URI` in `api/.env`.
 
 ---
 
 ## 1. Project structure
 
+The Node project root is `api/` (package.json, lockfile, node_modules, entry point, scripts, tests and `.env` all live there). The git repository root (`backend/`) only keeps this README and `render.yaml`.
+
 ```text
-backend/
-├── index.js                  # Entry point: connect DB -> optional seed -> app.listen()
-├── package.json
-├── render.yaml               # Render.com Blueprint (optional deployment)
-├── scripts/
-│   └── check.js              # Syntax check for every server file (npm run build)
-├── tests/
-│   └── api.test.js           # 14 end-to-end API tests (mongodb-memory-server + supertest)
-└── api/
-    └── src/                  # ALL API source lives here
-        ├── app.js            # Express app (security, CORS, BetterAuth mount, routes, errors)
-        ├── auth.js           # BetterAuth config + JWT verification + role guards
-        ├── config.js         # Loads backend/.env, exports env + DB connection helpers
-        ├── constants.js      # Roles, statuses, conditions, notification types, slugify
-        ├── schemas.js        # Zod request validation schemas
-        ├── utils.js          # ApiError, asyncHandler, validate(), serializers, notify, uploads
-        ├── models/           # Mongoose models (one file per collection)
-        │   ├── index.js      # Re-exports every model
+backend/                          # git repository root
+├── README.md
+├── render.yaml                   # Render.com Blueprint (rootDir: api)
+└── api/                          # Node project root (run npm commands from here)
+    ├── index.js                  # Entry point: connect DB -> optional seed -> app.listen()
+    ├── package.json
+    ├── package-lock.json
+    ├── .env                      # Local-only secrets (never committed)
+    ├── scripts/
+    │   └── check.js              # Syntax check for every server file (npm run build)
+    ├── tests/
+    │   └── api.test.js           # 14 end-to-end API tests (mongodb-memory-server + supertest)
+    └── src/                      # ALL API source lives here
+        ├── app.js                # Express app (security, CORS, BetterAuth mount, routes, errors)
+        ├── auth.js               # BetterAuth config + JWT verification + role guards
+        ├── config.js             # Loads api/.env, exports env + DB connection helpers
+        ├── constants.js          # Roles, statuses, conditions, notification types, slugify
+        ├── schemas.js            # Zod request validation schemas
+        ├── utils.js              # ApiError, asyncHandler, validate(), serializers, notify, uploads
+        ├── models/               # Mongoose models (one file per collection)
+        │   ├── index.js          # Re-exports every model
         │   ├── model.helper.js
         │   ├── user.model.js
         │   ├── category.model.js
@@ -36,7 +41,7 @@ backend/
         │   ├── review.model.js
         │   ├── sellerApplication.model.js
         │   └── notification.model.js
-        ├── controllers/      # Request handlers (HTTP in -> service call -> JSON out)
+        ├── controllers/          # Request handlers (HTTP in -> service call -> JSON out)
         │   ├── user.controller.js
         │   ├── seller.controller.js
         │   ├── category.controller.js
@@ -48,8 +53,8 @@ backend/
         │   ├── dashboard.controller.js
         │   ├── admin.controller.js
         │   └── assistant.controller.js
-        ├── routes/           # Express routers (middleware + validation -> controller)
-        │   ├── index.js      # Mounts every router under /api
+        ├── routes/               # Express routers (middleware + validation -> controller)
+        │   ├── index.js          # Mounts every router under /api
         │   ├── user.route.js
         │   ├── seller.route.js
         │   ├── category.route.js
@@ -61,7 +66,7 @@ backend/
         │   ├── dashboard.route.js
         │   ├── admin.route.js
         │   └── assistant.route.js
-        ├── services/         # Business logic and database queries
+        ├── services/             # Business logic and database queries
         │   ├── user.service.js
         │   ├── seller.service.js
         │   ├── category.service.js
@@ -73,11 +78,11 @@ backend/
         │   ├── dashboard.service.js
         │   ├── admin.service.js
         │   └── assistant.service.js
-        ├── seed.js           # Demo data seeder (safe: only-if-empty by default)
-        └── run-seed.js       # `npm run seed` entry point
+        ├── seed.js               # Demo data seeder (safe: only-if-empty by default)
+        └── run-seed.js           # `npm run seed` entry point
 ```
 
-Rule of thumb: everything API-related stays under `api/src/`; entry point, scripts and tests live at their own top-level places.
+Rule of thumb: run every npm command from `api/`; entry point, scripts, tests and `.env` sit at the `api/` root, and all API source stays under `api/src/`.
 
 Each domain follows the same MVC/module flow:
 
@@ -225,9 +230,9 @@ Errors always use `{ "success": false, "message": "...", "errors"?: [{ "field", 
 
 ---
 
-## 5. Environment variables (`backend/.env`)
+## 5. Environment variables (`api/.env`)
 
-`.env` is local-only and is never committed. Create `backend/.env` with:
+`.env` is local-only and is never committed. Create `api/.env` with:
 
 ```dotenv
 NODE_ENV=development
@@ -258,6 +263,7 @@ SEED_DEMO_PASSWORD=Demo@12345
 ## 6. Running locally
 
 ```bash
+cd api
 npm install
 npm run dev          # node index.js -> http://localhost:5000
 ```
@@ -265,7 +271,7 @@ npm run dev          # node index.js -> http://localhost:5000
 On startup the server connects to MongoDB, and in non-production runs an **only-if-empty** seed (existing data is never overwritten). To seed manually:
 
 ```bash
-npm run seed         # node api/src/run-seed.js
+npm run seed         # node src/run-seed.js
 ```
 
 ### Seeded demo accounts
@@ -286,7 +292,7 @@ Seeded data: 8 categories, 42 listings (27 live/approved), orders, payments, rev
 ## 7. Checks & tests
 
 ```bash
-npm run build        # syntax-check index.js + every api/src/**/*.js file
+npm run build        # syntax-check api/index.js + every api/src/**/*.js file
 npm test             # 14 integration tests against in-memory MongoDB
 ```
 
@@ -307,6 +313,7 @@ The test suite covers health/auth guards, listing search/filter/sort, listing de
 
 Deploy as a normal Node web service (Render Blueprint in `render.yaml`, Railway, VPS, etc.):
 
+- Root directory: `api` (the Node project root)
 - Build: `npm ci --omit=dev` (or `npm install`)
 - Start: `npm start` (`node index.js`)
 - Health check: `GET /api/health`

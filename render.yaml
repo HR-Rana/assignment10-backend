@@ -5,8 +5,8 @@ services:
     name: bechedaw-api
     runtime: node
     plan: free
-    # This repository IS the server, so the service root is the repository root.
-    rootDir: .
+    # The Node project root (package.json, index.js, src/, scripts/, tests/) is the api/ folder.
+    rootDir: api
     buildCommand: npm ci --omit=dev
     startCommand: npm start
     healthCheckPath: /api/health

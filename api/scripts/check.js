@@ -19,7 +19,7 @@ function walk(dir) {
   return out;
 }
 
-const files = [path.join(root, "index.js"), ...walk(path.join(root, "api", "src"))];
+const files = [path.join(root, "index.js"), ...walk(path.join(root, "src"))];
 let failed = 0;
 for (const file of files) {
   const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });

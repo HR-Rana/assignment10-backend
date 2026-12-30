@@ -1,5 +1,5 @@
 /**
- * Standalone seed script for the MongoDB database in backend/.env.
+ * Standalone seed script for the MongoDB database in api/.env.
  * Usage: npm run seed
  * Safe to re-run: existing demo data is kept and only missing pieces are added.
  */
@@ -8,7 +8,7 @@ import { seedDatabase } from "./seed.js";
 
 async function main() {
   if (!env.mongoUri) {
-    console.error("[seed] MONGODB_URI is not set. Add it to backend/.env before seeding.");
+    console.error("[seed] MONGODB_URI is not set. Add it to api/.env before seeding.");
     process.exit(1);
   }
   await connectDatabase();

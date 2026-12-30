@@ -9,7 +9,7 @@
     "dev": "node index.js",
     "start": "node index.js",
     "build": "node scripts/check.js",
-    "seed": "node api/src/run-seed.js",
+    "seed": "node src/run-seed.js",
     "test": "node --test --test-concurrency=1 tests/api.test.js"
   },
   "dependencies": {

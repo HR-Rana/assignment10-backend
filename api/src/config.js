@@ -5,11 +5,11 @@ import mongoose from "mongoose";
 import { MongoClient } from "mongodb";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// api/src -> backend root (where package.json and .env live)
-export const backendRoot = path.resolve(__dirname, "../..");
+// api/src -> api root (the Node project root, where package.json and .env live)
+export const projectRoot = path.resolve(__dirname, "..");
 
-// Load backend/.env no matter which folder the process was started from.
-dotenv.config({ path: path.join(backendRoot, ".env"), quiet: true });
+// Load api/.env no matter which folder the process was started from.
+dotenv.config({ path: path.join(projectRoot, ".env"), quiet: true });
 
 const toList = (value, fallback = []) =>
   (value || "")
